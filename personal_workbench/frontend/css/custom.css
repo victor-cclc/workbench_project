@@ -1,0 +1,154 @@
+/* --- V2.2 紧凑驾驶舱 样式 --- */
+
+/* 1. 全局字号缩小 (从 16px 降为 14px) */
+html {
+  font-size: 14px;
+}
+
+/* 2. 面板紧凑化 (缩小内边距) */
+article {
+  /* 将默认的内边距从 1.5rem~2rem 强制缩小 */
+  padding: 0.85rem !important; /* 约 12px */
+  margin-bottom: 0 !important; /* 移除 Pico 默认的底部边距 */
+}
+
+/* 3. 缩小所有输入框的默认高度 */
+textarea,
+input[type="text"] {
+  height: 4.5em !important; /* 约 3 行汉字的高度 */
+  min-height: 4.5em !important; /* 强制覆盖 */
+}
+
+/* 4. (可选) 美化滚动条，使其不显眼 */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-thumb {
+  background: #444;
+  border-radius: 3px;
+}
+::-webkit-scrollbar-track {
+  background: #222;
+}
+
+/* V2.3 蓝图：UI/UX 抛光与美学 */
+
+/* --- 任务 C: 高级配色 (替代默认深色主题) --- */
+html[data-theme="dark"] {
+  /* 核心配色 (Notion/Obsidian 风格) */
+  --background-color: #191919; /* 更深的背景 */
+  --color: #E5E7EB; /* 优雅的灰白色文本 */
+
+  /* 卡片与容器 */
+  --card-background-color: #242424;
+  --card-border-color: #333;
+  --muted-border-color: #333;
+
+  /* 交互元素 (使用现代蓝色) */
+  --primary: #3B82F6;
+  --primary-hover: #2563EB;
+  --primary-focus: rgba(59, 130, 246, 0.25);
+
+  /* 次要按钮 (用于删除/取消) */
+  --secondary: #4B5563;
+  --secondary-hover: #374151;
+  --secondary-focus: rgba(75, 85, 99, 0.25);
+}
+
+/* --- 任务 C: 分析区布局修复 (防止堆叠遮挡) --- */
+#weekly-timetable-wrapper {
+  overflow-x: auto; /* 在小屏幕上启用水平滚动 */
+  padding-bottom: 1rem; /* 为滚动条留出空间 */
+  max-width: 100%;
+}
+
+/* --- 周视图日历网格（V2.4 暗黑调色板） --- */
+.week-grid-container {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  width: 100%;
+  border-top: 1px solid var(--border-color);
+  border-left: 1px solid var(--border-color);
+  background-color: var(--bg-container);
+}
+
+.week-header,
+.week-day-cell {
+  border-right: 1px solid var(--border-color);
+  border-bottom: 1px solid var(--border-color);
+  padding: 8px;
+}
+
+.week-header {
+  text-align: center;
+  font-weight: 600;
+  color: var(--text-secondary);
+  background-color: var(--bg-primary);
+}
+
+.week-day-cell {
+  min-height: 200px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.calendar-task-item {
+  background-color: var(--bg-primary);
+  padding: 4px 6px;
+  border-radius: 4px;
+  font-size: 0.9em;
+  border: 1px solid var(--border-color);
+}
+
+/* --- 任务 B: 执行区 (index.html) 删除按钮 UI 修复 --- */
+
+/* 1. 使用 Flexbox 布局 li 元素 */
+#modal-task-list-ul li, .ai-focus-item {
+  display: flex;
+  align-items: flex-start; /* 关键：顶部对齐，以处理多行文本 */
+  margin-bottom: 0.75rem;
+}
+
+/* 2. 复选框微调，使其与第一行文本对齐 */
+.task-checkbox {
+  margin-top: 4px;
+}
+
+/* 3. 任务名称占据可用空间并允许换行 */
+.task-name {
+  margin-left: 0.5rem;
+  margin-right: 1rem;
+  flex-grow: 1;
+  word-break: break-word; /* 确保长单词能换行 */
+}
+
+/* 4. 严格控制删除按钮 (右对齐，与第一行文本对齐) */
+.delete-task-btn {
+  padding: 0.1rem 0.4rem;
+  font-size: 0.75rem;
+  line-height: 1;
+  margin-left: auto; /* 自动推到最右侧 */
+  margin-top: 2px; /* 微调，使其与第一行文本对齐 */
+  flex-shrink: 0; /* 确保 Flexbox 不会拉伸它 */
+}
+
+/* 5. AI 理由样式 (移除括号) */
+.ai-reason {
+  font-style: italic;
+  color: var(--muted-color);
+  margin-left: 0.5rem;
+}
+
+/*
+ * 任务 1：全局紧凑化
+ * 减小所有面板的内边距，使其不再拥挤。
+ */
+article {
+  /* 将默认的 padding (Pico.css 默认为 1.5rem 或 2rem) 缩小为 0.85rem (~12px)。 */
+  padding: 0.85rem !important; /* 使用 !important 强制覆盖默认值 */
+}
+
+/* (已迁移到 V2.2 驾驶舱网格布局；移除旧的 Flex 覆盖) */
+

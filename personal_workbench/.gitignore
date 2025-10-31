@@ -1,0 +1,22 @@
+# 1. 配置文件 (最重要的秘密)
+# 忽略我们存放秘密的真实配置文件
+config.py
+
+
+# 2. 数据库 (用户的个人数据)
+# 忽略SQLite数据库文件
+*.db
+*.sqlite3
+data/workbench.db
+
+
+# 3. Python 缓存与环境
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+
+# 4. 操作系统垃圾文件
+.DS_Store
+Thumbs.db

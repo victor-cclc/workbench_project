@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>个人工作台 (Workbench)</title>
+    <!-- 使用CDN链接引入 Pico.css (极简的CSS框架，提供专业感) -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
+    <link rel="stylesheet" href="css/custom.css">
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .task-item.completed label {
+            text-decoration: line-through;
+            opacity: 0.6;
+        }
+        .hidden {
+            display: none !important;
+        }
+        /* V2.2 UI FIX: A.6.1 - 修复任务列表对齐 */
+
+        /* 1. 使用 Flexbox 布局 li 元素 */
+        #modal-task-list-ul li, .ai-focus-item {
+            display: flex;
+            align-items: center;  /* 垂直居中对齐 复选框、文本、按钮 */
+            margin-bottom: 0.5rem;
+        }
+
+        /* 2. 让任务名称占据可用空间 */
+        .task-name {
+            margin-left: 0.5rem;
+            margin-right: 1rem;
+            flex-grow: 1; /* 关键：任务名称将自动扩展 */
+        }
+
+        /* 3. 严格控制删除按钮样式 */
+        .delete-task-btn {
+            /* 覆盖 Pico.css，使其更小 */
+            padding: 0.1rem 0.4rem;
+            font-size: 0.75rem; /* 更小的字体 */
+            line-height: 1;
+
+            /* 关键：使用 margin-left: auto 将按钮推到最右侧 */
+            margin-left: auto; 
+            float: none; /* 移除旧的 float */
+            
+            /* 保持低调的次要样式 */
+            border-color: var(--secondary);
+            color: var(--secondary);
+        }
+    </style>
+</head>
+<body>
+    <nav class="container-fluid">
+      <ul>
+        <li><strong>个人工作台 V2.2</strong></li>
+      </ul>
+      <ul>
+        <li><a href="index.html">执行区</a></li>
+        <li><a href="review.html">回顾区</a></li>
+        <li><a href="analytics.html">分析区</a></li>
+      </ul>
+    </nav>
+    <!-- 使用 <main class="container"> 作为根容器 -->
+    <main class="container">
+        <div id="main-content-column">
+            <article id="ai-focus-panel" class="panel">
+                <section id="ai-focus-section">
+                    <hgroup>
+                      <button id="get-ai-focus-btn" class="outline secondary" style="--pico-font-size: 10px; padding: 5px 10px; margin: 0; line-height: 1;">
+                        获取新焦点
+                      </button>
+                    </hgroup>
+                    <article id="ai-focus-widget">
+                        <div id="ai-focus-content">
+                            <p aria-busy="true">AI 正在为你规划今日焦点...</p>
+                        </div>
+                    </article>
+                </section>
+            </article>
+
+            <article id="tasks-hub-panel" class="panel">
+                <section id="all-tasks-section">
+                    <h2>所有任务</h2>
+                    <form id="quick-add-task-form">
+                        <label for="quick-add-task-input" style="font-size: 0.9em; opacity: 0.8;">
+                            快速添加任务 (回车)
+                        </label>
+                        <input type="text" id="quick-add-task-input" name="task_name" placeholder="输入任务名称后按回车..." required>
+                        <div class="task-button-group" style="margin-top: 0.5rem;">
+                            <button type="button" id="open-new-task-modal-btn" class="detailed-add-btn">详尽添加...</button>
+                            <button type="button" id="show-all-tasks-btn" class="view-all-btn"><span class="icon">📒</span> 查看所有任务</button>
+                        </div>
+                    </form>
+                </section>
+            </article>
+
+            <article id="extension-panel" class="panel">
+                <header><strong>扩展插件：回测监控</strong></header>
+                <div id="extension-content">
+                    <p>正在加载状态...</p>
+                </div>
+            </article>
+        </div>
+
+        <div id="sidebar-tools-column">
+            <article id="jarvis-tip-panel" class="panel">
+                <section id="jarvis-tip-section">
+                    <article id="jarvis-tip-widget" class="hidden" hidden>
+                        <header><strong>智能贴士</strong></header>
+                        <p id="jarvis-tip-content"></p>
+                    </article>
+                </section>
+            </article>
+
+            <article id="magic-add-panel" class="panel">
+                <section id="quick-add-section">
+                    <h3>魔法添加 (回车)</h3>
+                    <p><small>粘贴导师聊天记录，自动解析任务。</small></p>
+                    <form id="magic-add-form">
+                        <textarea id="magic-add-input" name="magic-text" rows="3" placeholder="粘贴文本... (Shift+Enter 换行)" required></textarea>
+                    </form>
+                </section>
+            </article>
+
+            <article id="quick-inbox-panel" class="panel">
+                <section id="quick-inbox-section">
+                    <h3>灵感速记 (回车)</h3>
+                    <p><small>任何想法，存入"回顾区"的收件箱。</small></p>
+                    <form id="inbox-add-form">
+                        <input type="text" id="inbox-add-input" placeholder="灵光一闪..." required>
+                    </form>
+                </section>
+            </article>
+        </div>
+    </main>
+	
+	<!-- 灵感收件箱 Modal -->
+	<dialog id="inbox-modal">
+		<article>
+			<header>捕捉灵感</header>
+			<textarea id="inbox-text"></textarea>
+			<footer>
+				<button class="secondary">关闭</button>
+				<button id="save-inbox-btn">存为灵感</button>
+			</footer>
+		</article>
+	</dialog>
+
+	<!-- 魔法添加 Modal -->
+	<dialog id="magic-modal">
+		<article>
+			<header>魔法添加</header>
+			<textarea id="magic-text" rows="10"></textarea>
+			<footer>
+				<button class="secondary">关闭</button>
+				<button id="process-magic-btn">解析任务</button>
+			</footer>
+		</article>
+	</dialog>
+
+	<!-- 所有任务 Modal -->
+	<dialog id="all-tasks-modal">
+		<article>
+			<header>
+				<h2>所有任务 (收件箱)</h2>
+			</header>
+			<section id="modal-task-list">
+				<ul id="modal-task-list-ul"></ul>
+			</section>
+			<footer>
+				<button class="close-modal">关闭</button>
+			</footer>
+		</article>
+	</dialog>
+
+    <!-- 任务详情 Modal -->
+    <dialog id="task-details-modal">
+      <article>
+        <header>
+          <a href="#close" aria-label="Close" class="close" data-target="task-details-modal"></a>
+          <h5 id="task-modal-title">任务详情</h5>
+        </header>
+
+        <form id="task-details-form">
+          <input type="hidden" id="task-modal-id" name="task_id">
+
+          <label for="task-modal-name">任务名称</label>
+          <input type="text" id="task-modal-name" name="name" required>
+
+          <div class="grid">
+            <label for="task-modal-energy">
+              精力
+              <select id="task-modal-energy" name="energy_level">
+                <option value="High">High</option>
+                <option value="Medium" selected>Medium</option>
+                <option value="Low">Low</option>
+              </select>
+            </label>
+            <label for="task-modal-due-date">
+              截止日期
+              <input type="date" id="task-modal-due-date" name="due_date">
+            </label>
+          </div>
+
+          <label for="task-modal-category">分类</label>
+          <input type="text" id="task-modal-category" name="category" placeholder="例如：科研">
+
+          <label for="task-modal-is-urgent">
+            <input type="checkbox" id="task-modal-is-urgent" name="is_urgent">
+            是否紧急
+          </label>
+
+          <footer>
+            <button type="submit" class="primary">保存</button>
+          </footer>
+        </form>
+      </article>
+    </dialog>
+
+    <!-- 在 <body> 底部，引入我们的 js/main.js 文件 -->
+    <script src="/js/main.js" defer></script>
+</body>
+</html>
+

@@ -1,0 +1,17 @@
+# Personal Workbench - 核心依赖包
+
+# Web 框架
+fastapi>=0.104.0
+
+# ASGI 服务器
+uvicorn[standard]>=0.24.0
+
+# ORM 数据库操作 (SQLite)
+sqlalchemy>=2.0.0
+
+# 表单数据处理
+python-multipart>=0.0.6
+
+# HTTP 客户端 (用于调用 DeepSeek API)
+httpx>=0.25.0
+

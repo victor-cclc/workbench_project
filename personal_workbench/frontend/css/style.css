@@ -1,0 +1,487 @@
+/* Personal Workbench - 主样式文件 */
+
+/*
+ * V2.4 高级科技感调色板
+ * 灵感：克制、单色、专业
+ */
+:root {
+    --bg-primary: #18181b;     /* 主背景 (更深的黑，用于沉浸) */
+    --bg-container: #27272a;   /* 容器/卡片背景 (用于区分层次) */
+    --border-color: #3f3f46;   /* 边框/分割线 */
+
+    --text-primary: #f4f4f5;   /* 主要文本 (明亮，易读) */
+    --text-secondary: #a1a1aa; /* 辅助文本 (用于标签、提示) */
+
+    /* 使用高对比度“白色”作为主要行动色 */
+    --accent-primary: #ffffff;
+    --accent-primary-hover: #e5e5e5;
+    --accent-primary-text: #18181b; /* 白色按钮上的深色文字 */
+
+    --accent-secondary: transparent;      /* 次要按钮底色 */
+    --accent-secondary-hover: #3f3f46;    /* 次要按钮悬停 */
+    --accent-secondary-text: #f4f4f5;     /* 次要按钮文字 */
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html, body {
+    height: 100vh; /* 视窗高度 */
+    margin: 0;
+    padding: 0;
+    overflow: hidden; /* 消除根滚动 */
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    line-height: 1.6;
+    color: var(--text-primary);
+    background-color: var(--bg-primary);
+    display: flex;
+    flex-direction: column; /* 主布局为纵向 Flexbox */
+}
+
+/* 固定导航栏 */
+nav.container-fluid {
+    flex-shrink: 0; /* 防止 nav 被压缩 */
+}
+
+.container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 20px;
+}
+
+/* 头部样式 */
+header {
+    text-align: center;
+    margin-bottom: 30px;
+    padding: 20px;
+    background-color: var(--bg-container);
+    color: var(--text-primary);
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+header h1 {
+    font-size: 2.5rem;
+    margin-bottom: 10px;
+}
+
+header p {
+    font-size: 1.1rem;
+    opacity: 0.9;
+}
+
+/* 主内容区域 */
+/* --- V2.2 驾驶舱网格布局 --- */
+
+/* 1. 重定义 main 容器 (2 列网格) */
+main {
+    display: grid;
+    grid-template-columns: 2fr 1fr; /* 左列 (2/3) vs 右列 (1/3) */
+    grid-template-rows: 1fr; /* 只有一行，高度 100% */
+    gap: 1.5rem;
+    padding: 1rem;
+    overflow: hidden;
+}
+
+/* 面板通用规则：内部滚动 + 自身作为列容器 */
+.panel {
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Grid 面板定位 */
+/* 2. 定义两个列容器 (3 行网格) */
+#main-content-column,
+#sidebar-tools-column {
+    display: grid;
+    /* * 定义 3 个刚性行：
+     * auto = 高度由内容 (如输入框) 决定
+     * 1fr = 占满所有剩余空间
+     */
+    grid-template-rows: 1fr auto auto; /* [焦点/贴士(1fr)], [任务/魔法(auto)], [插件/灵感(auto)] */
+    
+    gap: 1.5rem; /* 模块间的垂直间距 */
+    overflow: hidden; /* 列本身绝不滚动 */
+    min-height: 0; /* Grid 布局 hack */
+}
+
+/* 3. (关键) 定义面板的溢出行为 */
+
+/* A. '展示区' 面板 (AI焦点, 任务, 插件, 贴士) */
+#ai-focus-panel,
+#tasks-hub-panel,
+#extension-panel,
+#jarvis-tip-panel {
+    overflow-y: auto; /* 核心：内容溢出时，只在内部智能滚动 */
+    min-height: 0; /* Grid 布局 hack，防止撑破布局 */
+}
+
+/* 覆盖：AI 焦点区域应随内容自然增长且不出现内部滚动条 */
+#ai-focus-panel {
+    overflow-y: visible;
+    height: auto;
+}
+
+#ai-focus-widget,
+#ai-focus-content {
+    overflow-y: visible;
+    height: auto;
+    max-height: none;
+    /* 提升可读性：为 AI 焦点容器增加充足的内边距 */
+    padding: 20px;
+}
+
+/* --- V2.5 分析区Tabs框架 --- */
+.analytics-tabs {
+    display: flex;
+    gap: 4px;
+    border-bottom: 2px solid var(--border-color);
+    margin-bottom: 24px;
+}
+
+.analytics-tabs a[role="tab"] {
+    padding: 10px 16px;
+    border: 1px solid transparent;
+    border-bottom: none;
+    border-radius: 6px 6px 0 0;
+    text-decoration: none;
+    color: var(--text-secondary);
+    background-color: transparent;
+}
+
+.analytics-tabs a[role="tab"]:hover {
+    background-color: var(--bg-container);
+    color: var(--text-primary);
+}
+
+.analytics-tabs a[role="tab"].active {
+    background-color: var(--bg-container);
+    color: var(--text-primary);
+    border-color: var(--border-color);
+    border-bottom-color: var(--bg-container);
+    transform: translateY(2px);
+}
+
+.analytics-panes .tab-pane {
+    display: none;
+}
+
+.analytics-panes .tab-pane.active {
+    display: block;
+}
+
+/* B. '输入区' 面板 (魔法添加, 灵感速记) */
+#magic-add-panel,
+#quick-inbox-panel {
+    overflow: hidden; /* 面板本身绝不滚动 */
+    /* 它们的高度已由内部的 'textarea' (4.5em) 固定 */
+}
+
+.dashboard {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 30px;
+}
+
+/* 卡片样式 */
+.card {
+    background-color: var(--bg-container);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    padding: 25px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+/* 容器/卡片通用背景与边框 */
+article, .widget-box {
+    background-color: var(--bg-container);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+}
+
+.card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 15px rgba(0, 0, 0, 0.15);
+}
+
+.card h2 {
+    color: var(--text-primary);
+    margin-bottom: 20px;
+    font-size: 1.5rem;
+    border-bottom: 2px solid var(--border-color);
+    padding-bottom: 10px;
+}
+
+/* 表单样式 */
+.task-form, .note-form {
+    margin-bottom: 25px;
+}
+
+.task-form input, .note-form input {
+    width: 100%;
+    padding: 12px;
+    margin-bottom: 15px;
+    border: 2px solid #e0e0e0;
+    border-radius: 5px;
+    font-size: 1rem;
+    transition: border-color 0.3s ease;
+}
+
+.task-form input:focus, .note-form input:focus {
+    outline: none;
+    border-color: #667eea;
+}
+
+.task-form textarea, .note-form textarea {
+    width: 100%;
+    padding: 12px;
+    margin-bottom: 15px;
+    border: 2px solid #e0e0e0;
+    border-radius: 5px;
+    font-size: 1rem;
+    min-height: 100px;
+    resize: vertical;
+    transition: border-color 0.3s ease;
+}
+
+.task-form textarea:focus, .note-form textarea:focus {
+    outline: none;
+    border-color: #667eea;
+}
+
+/* 主要按钮样式（统一移除渐变，采用高对比白色行动色） */
+button,
+button[role="button"],
+.primary-button {
+    background-color: var(--accent-primary);
+    color: var(--accent-primary-text);
+    border: none;
+    padding: 12px 24px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 1rem;
+    font-weight: 600;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+
+button:hover,
+button[role="button"]:hover,
+.primary-button:hover {
+    background-color: var(--accent-primary-hover);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+}
+
+button:active {
+    transform: translateY(0);
+}
+
+/* 列表样式 */
+.task-list, .note-list {
+    max-height: 400px;
+    overflow-y: auto;
+}
+
+/* 模态框中的任务列表样式 */
+#modal-task-list {
+    max-height: 60vh;
+    overflow-y: auto;
+}
+
+.task-item, .note-item {
+    background: var(--bg-container);
+    border-radius: 8px;
+    padding: 15px;
+    margin-bottom: 15px;
+    border: 1px solid var(--border-color);
+    border-left: 4px solid var(--border-color);
+    transition: background-color 0.3s ease;
+}
+
+.task-item:hover, .note-item:hover {
+    background: #2d2d31;
+}
+
+.task-item h3, .note-item h3 {
+    color: var(--text-primary);
+    margin-bottom: 8px;
+    font-size: 1.1rem;
+}
+
+.task-item p, .note-item p {
+    color: var(--text-secondary);
+    margin-bottom: 10px;
+    line-height: 1.5;
+}
+
+/* 状态标签 */
+.status {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: bold;
+    text-transform: uppercase;
+}
+
+.status-pending {
+    background: #ffeaa7;
+    color: #d63031;
+}
+
+.status-in_progress {
+    background: #74b9ff;
+    color: white;
+}
+
+.status-completed {
+    background: #00b894;
+    color: white;
+}
+
+/* 操作按钮 */
+.task-actions, .note-actions {
+    margin-top: 10px;
+}
+
+.task-actions button, .note-actions button {
+    margin-right: 10px;
+    padding: 6px 12px;
+    font-size: 0.9rem;
+    background: #6c757d;
+}
+
+.task-actions button:hover, .note-actions button:hover {
+    background: #5a6268;
+}
+
+/* 页脚样式 */
+footer {
+    text-align: center;
+    padding: 20px;
+    color: #666;
+    border-top: 1px solid #e0e0e0;
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+    .dashboard {
+        grid-template-columns: 1fr;
+        gap: 20px;
+    }
+    
+    .container {
+        padding: 10px;
+    }
+    
+    header h1 {
+        font-size: 2rem;
+    }
+    
+    .card {
+        padding: 20px;
+    }
+}
+
+/* 滚动条样式 */
+::-webkit-scrollbar {
+    width: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #667eea;
+    border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #5a6fd8;
+}
+
+
+/* AI 任务建议（交互式） */
+.ai-task-suggestion {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.6rem 0.8rem;
+    margin: 0.4rem 0;
+    background: var(--bg-container);
+    border: 1px solid var(--border-color);
+    border-left: 4px solid var(--border-color);
+    border-radius: 8px;
+}
+
+.ai-task-suggestion input[type="checkbox"] {
+    transform: scale(1.1);
+}
+
+.ai-task-suggestion label {
+    margin: 0;
+    cursor: pointer;
+}
+
+/* 并排网格布局：快速添加输入框 + 查看按钮 */
+.side-by-side-grid {
+    display: grid;
+    grid-template-columns: 3fr 1fr; /* 3:1 比例，输入框占 3 份，按钮占 1 份 */
+    gap: 1rem;
+    align-items: end; /* 垂直对齐底部，确保按钮和输入框底对齐 */
+}
+
+/* 重构：所有任务 - 快速添加表单样式 */
+#all-tasks-section input[type="text"] {
+    background-color: var(--bg-primary);
+    border: 1px solid var(--border-color);
+    color: var(--text-primary);
+    padding: 12px;
+    border-radius: 6px;
+    width: 100%;
+    margin-bottom: 8px;
+}
+
+/* 并排按钮组：详尽添加 + 查看所有 */
+.task-button-group {
+    display: flex;
+    gap: 8px;
+}
+
+.task-button-group button {
+    flex: 1;
+    text-align: center;
+}
+
+/* 次按钮：查看所有任务（与详尽添加一致） */
+.task-button-group .view-all-btn {
+    background-color: var(--accent-secondary);
+    color: var(--accent-secondary-text);
+    border: 1px solid var(--border-color);
+}
+
+/* 次按钮：详尽添加 */
+.task-button-group .detailed-add-btn {
+    background-color: var(--accent-secondary);
+    color: var(--accent-secondary-text);
+    border: 1px solid var(--border-color);
+}
+
+.task-button-group .detailed-add-btn:hover {
+    background-color: var(--accent-secondary-hover);
+}
+/* 悬停一致性：查看所有任务 */
+.task-button-group .view-all-btn:hover {
+    background-color: var(--accent-secondary-hover);
+}

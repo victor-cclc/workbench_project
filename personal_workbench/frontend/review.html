@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>处理区 - 个人工作台</title>
+    <!-- 使用CDN链接引入 Pico.css (极简的CSS框架，提供专业感) -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
+    <link rel="stylesheet" href="css/custom.css">
+</head>
+<body>
+    <nav class="container-fluid">
+      <ul>
+        <li><strong>个人工作台 V2.2</strong></li>
+      </ul>
+      <ul>
+        <li><a href="index.html">执行区</a></li>
+        <li><a href="review.html">回顾区</a></li>
+        <li><a href="analytics.html">分析区</a></li>
+      </ul>
+    </nav>
+    <main class="container">
+        <h1>处理区</h1>
+        <section id="inbox-processing-widget">
+            <header><h2>灵感收件箱</h2></header>
+            <p>清空收件箱，将灵感转化为行动。</p>
+            <div id="inbox-list-container">
+                <p aria-busy="true">正在加载灵感...</p>
+            </div>
+        </section>
+        <section>
+            <h3>每日复盘 (关机仪式)</h3>
+            <form id="log-form">
+                <label for="energy-summary">今日精力总结</label>
+                <textarea id="energy-summary" name="energy_summary" rows="5" placeholder="今天精力如何？学到了什么？"></textarea>
+
+                <label for="next-day-priority">明日核心要务 (Top 1)</label>
+                <textarea id="next-day-priority" name="next_day_priority" rows="2" placeholder="明天必须完成的最重要的一件事是什么？"></textarea>
+                <button type="submit">提交复盘</button>
+            </form>
+        </section>
+        
+    </main>
+
+    <!-- V2.2 Phase A - 步骤 4: 灵感转任务模态框 -->
+    <dialog id="modal-convert-inbox">
+        <article>
+            <header>
+                <a href="#close"
+                   aria-label="Close"
+                   class="close"
+                   data-target="modal-convert-inbox"
+                   onClick="toggleModal(event)"></a>
+                <strong>转换灵感为任务</strong>
+            </header>
+            
+            <p>
+                <strong id="modal-inbox-text"></strong>
+            </p>
+
+            <form id="convert-inbox-form">
+                <input type="hidden" id="modal-inbox-id">
+
+                <label for="modal-task-name">任务名称</label>
+                <input type="text" id="modal-task-name" name="name" required>
+
+                <div class="grid">
+                    <label for="modal-task-category">
+                        分类
+                        <select id="modal-task-category" name="category" required>
+                            <option value="科研">科研</option>
+                            <option value="学习">学习</option>
+                            <option value="生活">生活</option>
+                            <option value="健身">健身</option>
+                            <option value="爱好">爱好</option>
+                            <option value="General" selected>General</option>
+                        </select>
+                    </label>
+                    
+                    <label for="modal-task-energy">
+                        精力水平
+                        <select id="modal-task-energy" name="energy_level" required>
+                            <option value="High">高 (High)</option>
+                            <option value="Medium" selected>中 (Medium)</option>
+                            <option value="Low">低 (Low)</option>
+                        </select>
+                    </label>
+                </div>
+
+                <label for="modal-task-due-date">截止日期 (可选)</label>
+                <input type="datetime-local" id="modal-task-due-date" name="due_date">
+
+                <fieldset>
+                    <label for="modal-task-urgent">
+                        <input type="checkbox" id="modal-task-urgent" name="is_urgent">
+                        是否紧急?
+                    </label>
+                </fieldset>
+
+                <footer>
+                    <button type="button" class="secondary" data-target="modal-convert-inbox" onClick="toggleModal(event)">取消</button>
+                    <button type="submit">创建任务</button>
+                </footer>
+            </form>
+        </article>
+    </dialog>
+
+    <!-- 在 <body> 底部，引入我们的 js/review.js 文件 -->
+    <script src="js/review.js"></script>
+</body>
+</html>
+

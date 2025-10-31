@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>战略规划 - Workbench</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@1/css/pico.min.css">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/custom.css">
+  
+</head>
+<body data-theme="dark">
+  <nav class="container-fluid">
+    <ul>
+      <li><strong>个人工作台 V2.2</strong></li>
+    </ul>
+    <ul>
+      <li><a href="index.html">执行区</a></li>
+      <li><a href="review.html">回顾区</a></li>
+      <li><a href="analytics.html" class="secondary" role="button">分析区</a></li>
+    </ul>
+  </nav>
+
+  <main class="container">
+    <section class="analytics-container">
+      <nav class="analytics-tabs" role="tablist">
+        <a href="#pane-week-view" id="tab-week-view" role="tab" aria-selected="true" class="active">周视图 (战术)</a>
+        <a href="#pane-log-archive" id="tab-log-archive" role="tab" aria-selected="false">复盘档案 (日志)</a>
+        <a href="#pane-ai-weekly" id="tab-ai-weekly" role="tab" aria-selected="false">AI周回顾 (洞察)</a>
+        <a href="#pane-ai-monthly" id="tab-ai-monthly" role="tab" aria-selected="false">AI月回顾 (战略)</a>
+      </nav>
+
+      <div class="analytics-panes">
+        <div id="pane-week-view" role="tabpanel" class="tab-pane active">
+          <h2>战略规划：周视图</h2>
+          <p>
+            这是一个实验性的 AI 周规划器。点击按钮，AI 将尝试将你所有未安排的任务“排入”下周的课表。
+          </p>
+          <button id="plan-week-btn" aria-busy="false">启动 AI 周规划</button>
+          <hr>
+          <div id="weekly-timetable-wrapper">
+            <div class="week-grid-container" id="weekly-timetable">
+              <div class="week-header">周一</div>
+              <div class="week-header">周二</div>
+              <div class="week-header">周三</div>
+              <div class="week-header">周四</div>
+              <div class="week-header">周五</div>
+              <div class="week-header">周六</div>
+              <div class="week-header">周日</div>
+
+              <div class="week-day-cell" id="day-mon"></div>
+              <div class="week-day-cell" id="day-tue"></div>
+              <div class="week-day-cell" id="day-wed"></div>
+              <div class="week-day-cell" id="day-thu"></div>
+              <div class="week-day-cell" id="day-fri"></div>
+              <div class="week-day-cell" id="day-sat"></div>
+              <div class="week-day-cell" id="day-sun"></div>
+            </div>
+          </div>
+        </div>
+
+        <div id="pane-log-archive" role="tabpanel" class="tab-pane">
+          <section id="logs-archive-container">
+            <h2>复盘档案</h2>
+            <div id="logs-list"></div>
+          </section>
+        </div>
+
+        <div id="pane-ai-weekly" role="tabpanel" class="tab-pane">
+          <h2>AI 周回顾 (V2.5 待办)</h2>
+          <p>此功能待开发。未来将在此处生成AI驱动的精力管理洞察。</p>
+          <button disabled>生成本周AI洞察</button>
+        </div>
+
+        <div id="pane-ai-monthly" role="tabpanel" class="tab-pane">
+          <h2>AI 月回顾 (V2.5 待办)</h2>
+          <p>此功能待开发。未来将在此处生成AI驱动的战略调整建议。</p>
+          <button disabled>生成本月AI战略</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/analytics.js"></script>
+</body>
+</html>
+
