@@ -18,8 +18,14 @@ async def process_text_and_create_tasks(
 
     new_tasks_db: list[database.Task] = []
     for task_data in parsed_tasks:
-        # 使用 .model_dump() 并排除 None 值，以便数据库使用默认值
-        task_dict = task_data.model_dump(exclude_unset=True)
+        # 将 Pydantic 模型转换为字典
+        task_dict = task_data.model_dump()
+        
+        # 关键修复：确保 due_date 字段严格遵循"无指定即为 None"的原则
+        # 直接从模型获取 due_date，如果为 None 则明确设置为 None，绝不自动填充
+        task_dict['due_date'] = task_data.due_date  # 可能是 None，这是正确的
+        
+        # 创建新的 SQLAlchemy Task 实例
         new_task = database.Task(**task_dict)
         db.add(new_task)
         new_tasks_db.append(new_task)

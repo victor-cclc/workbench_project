@@ -11,12 +11,11 @@ class EnergyLevelEnum(str, Enum):
     Low = "Low"
 
 class TaskBase(BaseModel):
-    # 关键：我们从 API 读写的字段也必须是 'name'
-    name: str 
-    category: str = "General"
-    energy_level: EnergyLevelEnum = EnergyLevelEnum.Medium
-    is_urgent: bool = False
-    due_date: datetime | date | None = None
+    name: str
+    category: Optional[str] = "General"
+    energy_level: Optional[str] = "Medium"
+    is_urgent: Optional[bool] = False
+    due_date: Optional[datetime] = None  # <-- 确保这是 datetime
 
 class TaskCreate(TaskBase):
     pass

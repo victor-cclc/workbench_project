@@ -139,6 +139,33 @@ async function fetchAndRenderAIFocus() {
         });
 }
 
+// V2.3 提取：AI 贴士（Jarvis）全局加载函数，便于在不同业务事件后智能触发
+async function loadJarvisTip() {
+    const tipWidget = document.getElementById('jarvis-tip-widget');
+    const tipContent = document.getElementById('jarvis-tip-content');
+    if (!tipWidget || !tipContent) return;
+
+    console.log("V2.3 [Silent Jarvis]: Checking for tips...");
+    try {
+        const response = await fetch('/api/jarvis/tips');
+        if (!response.ok) throw new Error('Network response was not ok');
+        const data = await response.json();
+
+        if (data.tip) {
+            tipContent.textContent = data.tip;
+            tipWidget.classList.remove('hidden');
+            tipWidget.hidden = false;
+        } else {
+            tipWidget.classList.add('hidden');
+            tipWidget.hidden = true;
+        }
+    } catch (error) {
+        console.error('V2.3 [Silent Jarvis]: Error fetching tip:', error);
+        tipWidget.classList.add('hidden');
+        tipWidget.hidden = true;
+    }
+}
+
 /**
  * V2.2 从缓存或 API 加载 AI 焦点
  */
@@ -258,6 +285,10 @@ async function toggleTask(taskId, checkboxElement) {
             console.log('[核心] 任务已完成，后台更新 AI 焦点...');
             // 后台静默调用 fetchAndRenderAIFocus() 刷新缓存
             fetchAndRenderAIFocus();
+            // V2.3 新增：智能触发 AI 贴士（仅在真正完成任务时）
+            if (typeof loadJarvisTip === 'function') {
+                loadJarvisTip();
+            }
         }
 
         // V2.2 更新全局 Map 中的任务状态
@@ -639,36 +670,21 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
-    // 6. [V2.1 贾维斯] 智能贴士
+    // 6. [V2.3 贾维斯] 智能贴士（全局函数 + 定时器，仅首载与定期，不绑定导航）
     const tipWidget = document.getElementById('jarvis-tip-widget');
     const tipContent = document.getElementById('jarvis-tip-content');
     if (tipWidget && tipContent) {
         const JARVIS_POLL_INTERVAL_MS = 5 * 60 * 1000; // 每 5 分钟
-        
-        async function fetchJarvisTip() {
-            console.log("V2.1 [Silent Jarvis]: Checking for tips...");
-            try {
-                const response = await fetch('/api/jarvis/tips');
-                if (!response.ok) throw new Error('Network response was not ok');
-                const data = await response.json(); 
-                
-                if (data.tip) {
-                    tipContent.textContent = data.tip;
-                    tipWidget.classList.remove('hidden');
-                    tipWidget.hidden = false;
-                } else {
-                    tipWidget.classList.add('hidden');
-                    tipWidget.hidden = true;
-                }
-            } catch (error) {
-                console.error('V2.1 [Silent Jarvis]: Error fetching tip:', error);
-                tipWidget.classList.add('hidden');
-                tipWidget.hidden = true;
-            }
+
+        // 仅在本浏览器会话首次进入时触发一次初始加载
+        const jarvisInitFlag = sessionStorage.getItem('jarvis_tip_initialized') === '1';
+        if (!jarvisInitFlag) {
+            setTimeout(() => { if (typeof loadJarvisTip === 'function') loadJarvisTip(); }, 3000);
+            sessionStorage.setItem('jarvis_tip_initialized', '1');
         }
-        
-        setTimeout(fetchJarvisTip, 3000); 
-        setInterval(fetchJarvisTip, JARVIS_POLL_INTERVAL_MS);
+
+        // 定时器保持低频轮询（与导航无关）
+        setInterval(() => { if (typeof loadJarvisTip === 'function') loadJarvisTip(); }, JARVIS_POLL_INTERVAL_MS);
     }
 
 

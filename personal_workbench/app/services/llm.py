@@ -29,14 +29,19 @@ def _map_energy_level_cn_to_en(level: str | None) -> str:
 
 
 def _parse_due_date_maybe_iso(date_str: str | None):
+    """
+    解析日期字符串为 datetime 对象。
+    关键：如果输入为 None 或空字符串，必须返回 None，绝不自动填充默认日期。
+    """
     if not date_str:
-        return None
+        return None  # 严格遵循"无指定即为 None"的原则
     try:
         # 兼容 YYYY-MM-DD 或 YYYY-MM-DDTHH:MM:SS
         if len(date_str) == 10:
             return datetime.fromisoformat(date_str)
         return datetime.fromisoformat(date_str.replace(" ", "T"))
     except Exception:
+        # 解析失败时返回 None，绝不返回默认日期
         return None
 
 
@@ -108,7 +113,11 @@ async def parse_text_with_deepseek(text: str) -> list[MagicTaskOutput]:
                 energy_cn = item.get("energy_level")
                 energy_en = _map_energy_level_cn_to_en(energy_cn)
                 is_urgent = bool(item.get("is_urgent", False))
-                due_dt = _parse_due_date_maybe_iso(item.get("due_date"))
+                
+                # 关键修复：严格处理 due_date，如果 AI 返回 null 或缺失，必须保持为 None
+                # item.get("due_date") 在键不存在时返回 None，这是正确的
+                # 在值为 null 时也会返回 None，这也是正确的
+                due_dt = _parse_due_date_maybe_iso(item.get("due_date"))  # 可能是 None，这是正确的
 
                 try:
                     normalized.append(
@@ -117,7 +126,7 @@ async def parse_text_with_deepseek(text: str) -> list[MagicTaskOutput]:
                             category=category,
                             energy_level=energy_en,
                             is_urgent=is_urgent,
-                            due_date=due_dt,
+                            due_date=due_dt,  # None 值会被正确传递，绝不自动填充
                         )
                     )
                 except ValidationError as ve:

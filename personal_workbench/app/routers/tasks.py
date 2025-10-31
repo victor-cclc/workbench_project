@@ -57,10 +57,12 @@ def create_task(task_create: schemas.TaskCreate, db: Session = Depends(database.
         # 将 Pydantic 模型转换为字典
         task_data = task_create.model_dump()
         
-        # 如果 due_date 是 date 对象，转换为 datetime 对象
+        # 关键修复：确保 due_date 字段严格遵循"无指定即为 None"的原则
+        # 只对非 None 的 date 对象进行类型转换，绝不自动填充默认日期
         if 'due_date' in task_data and task_data['due_date'] is not None:
             if isinstance(task_data['due_date'], date) and not isinstance(task_data['due_date'], datetime):
                 task_data['due_date'] = datetime.combine(task_data['due_date'], time.min)
+        # 如果 due_date 为 None，保持 None，绝不填充默认值（如 datetime.now() 等）
         
         # 创建新的 SQLAlchemy Task 实例
         new_task = database.Task(**task_data)
