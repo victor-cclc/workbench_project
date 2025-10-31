@@ -3,6 +3,75 @@
 ## 1. 关键架构约束 (血泪教训)
 
 - **数据库 (SQLite)**: 必须全局使用 **Naive UTC** (`datetime.utcnow()`)。SQLite 不支持带时区的 datetime，使用 `timezone.utc` 会导致 AWARE vs NAIVE 崩溃。
+- **前端 (JS/CSS)**: 调试前端时务必在浏览器 F12 -> Network -> 勾选 "Disable cache"，否则会命中浏览器缓存 (`304 Not Modified`)。
+- **Pydantic 序列化**: 所有用于 读取 SQLAlchemy 对象 的 Pydantic 模型必须包含 `class Config: from_attributes = True`。当前已在 `TaskRead`、`InboxRead`、`LogRead`、`WorkSessionsRead` 等模型中落实。
+- **FastAPI 路由**: 路由对尾部斜杠敏感，前端 `fetch` 必须与后端声明路径完全一致（例如后端 `@router.get("/")`，前端应请求以 `/` 结尾）。
+- **API 过滤**: `GET /api/tasks/` 仅返回 `is_completed == False` 的任务。
+
+## 2. 核心文件结构
+
+- `personal_workbench/app/main.py`
+- `personal_workbench/app/database.py`
+- `personal_workbench/app/routers/`
+- 前端静态资源目录：`personal_workbench/frontend/`（已挂载为站点根 `/`）
+- 附加静态：`static/`（例如 `static/js/analytics.js`）
+
+## 3. 数据库模型 (来自 personal_workbench/app/database.py)
+
+- `Task`
+- `Inbox`
+- `Log`
+- `WorkSessions`
+
+## 4. 核心 API 终结点 (来自 personal_workbench/app/routers 与 app/api 并在 `main.py` 中注册)
+
+### /api/tasks
+- `GET /`：只获取未完成的任务。
+- `POST /`：创建新任务。
+- `GET /ai-focus`：(V2.1) 获取 AI 焦点任务（返回 HTML 片段）。
+- `PUT /{task_id}/toggle`：切换任务完成状态。
+- `DELETE /{task_id}`：(V2.3) 永久删除任务。
+
+### /api/sessions
+- `POST /start`：(V2.1) 静默启动会话。
+- `POST /stop`：(V2.1) 静默停止会话。
+
+### /api/jarvis
+- `GET /tips`：(V2.1) 获取静默 AI 贴士。
+
+### /api/inbox
+- `GET /`：(V2.1) 获取所有灵感。
+- `POST /`：(V1.0) 添加新灵感。
+- `DELETE /{inbox_id}`：(V2.1) 删除灵感。
+
+### /api/logs
+- `GET /`：获取复盘列表（按创建时间倒序）。
+- `POST /`：(V1.0) 添加新复盘。
+
+### /api/strategy
+- `POST /plan-week`：(V2.2) 触发 AI 周规划（返回 JSON 规划）。
+
+## 5. 其他已注册端点（供参考）
+
+- `GET /api/health`：健康检查。
+- `/api/analytics/summary/`：分析摘要（`GET`）。
+- `/api/extensions/backtest-status`：扩展回测状态（`GET`）。
+- `/api/process-task`：Magic 任务解析创建（`POST`）。
+- `/notes`：笔记增删改查（`GET/POST/PUT/DELETE`）。
+
+## 6. 前端与静态资源
+
+- 站点根挂载：`app.mount("/", StaticFiles(directory="frontend", html=True), name="static")`。
+- 前端入口与页面：`personal_workbench/frontend/index.html`、`review.html`、`analytics.html`。
+- 资源：`personal_workbench/frontend/js/*.js`、`personal_workbench/frontend/css/*.css`、以及仓库根下 `static/js/analytics.js`。
+
+> 注：请在调试时关闭浏览器缓存以避免旧资源影响调试结果。
+
+# --- 个人工作台：项目状态备忘录 (V2.3) ---
+
+## 1. 关键架构约束 (血泪教训)
+
+- **数据库 (SQLite)**: 必须全局使用 **Naive UTC** (`datetime.utcnow()`)。SQLite 不支持带时区的 datetime，使用 `timezone.utc` 会导致 AWARE vs NAIVE 崩溃。
 - **前端 (JS/CSS)**: 调试前端时务必在浏览器 F12 -> Network 勾选“Disable Cache”，否则会拿到缓存的旧文件 (`304 Not Modified`)。
 - **Pydantic 序列化**: 所有用于读取 SQLAlchemy 对象的 Pydantic 模型必须包含 `class Config: from_attributes = True`（例如 `TaskRead`、`InboxRead`、`LogRead`、`WorkSessionsRead`）。
 - **FastAPI 路由**: 路由对尾部斜杠敏感。前端 `fetch` 路径需与后端声明的路径 100% 匹配（例如后端 `@router.get("/")` 则前端请求应为 `/api/inbox/`）。
