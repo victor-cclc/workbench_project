@@ -61,8 +61,8 @@ def get_jarvis_tips(db: Session = Depends(database.get_db)):
                     "Content-Type": "application/json",
                 },
                 json={
-                    "model": "deepseek-chat",
-                    "temperature": 0.9,
+                    "model": "deepseek-reasoner",
+                    "temperature": 1.5,
                     "messages": [
                         {"role": "system", "content": AI_SYSTEM_PERSONA},
                         {"role": "user", "content": user_prompt},
